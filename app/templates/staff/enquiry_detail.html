@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid cols-2">
+  <div class="panel">
+    <h1>{{ enquiry.reference }}</h1>
+    <p>{{ enquiry.customer.company_name }} · {{ enquiry.customer.segment }}</p>
+    <p>Status <span class="badge">{{ enquiry.status }}</span> · risk <span class="badge {{ enquiry.risk_level }}">{{ enquiry.risk_level }}</span></p>
+    {% if enquiry.escalated %}<p class="flash">Escalated: {{ enquiry.escalation_reason }}</p>{% endif %}
+    <pre>{{ enquiry.summary }}</pre>
+    <p>Dimensions: {{ enquiry.width_mm }} x {{ enquiry.height_mm }} mm · Qty {{ enquiry.quantity }}</p>
+    <p>Site: {{ enquiry.site_address }} · Deadline: {{ enquiry.deadline }}</p>
+    <p class="small">Follow-up consent: {{ "yes" if enquiry.customer.follow_up_consent else "no" }}</p>
+    {% if enquiry.technical_notes %}<p>Technical notes: {{ enquiry.technical_notes }}</p>{% endif %}
+  </div>
+  <div class="panel">
+    <h2>Workflow</h2>
+    {% if has_permission("enquiry.review") %}
+    <form class="stack" method="post" action="/staff/enquiries/{{ enquiry.id }}/review">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="start_review">
+      <button class="btn" type="submit">Mark in review</button>
+    </form>
+    {% endif %}
+    {% if has_permission("enquiry.technical_review") %}
+    <form class="stack" method="post" action="/staff/enquiries/{{ enquiry.id }}/review" style="margin-top:0.7rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="technical">
+      <label>Technical notes <textarea name="notes" rows="3">{{ enquiry.technical_notes }}</textarea></label>
+      <button class="btn secondary" type="submit">Send to technical review</button>
+    </form>
+    {% endif %}
+    {% if has_permission("enquiry.review") or has_permission("enquiry.technical_review") %}
+    <form class="stack" method="post" action="/staff/enquiries/{{ enquiry.id }}/review" style="margin-top:0.7rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="ready">
+      <label>Review notes <textarea name="notes" rows="2"></textarea></label>
+      <button class="btn" type="submit">Mark ready to quote</button>
+    </form>
+    {% endif %}
+    {% if has_permission("quote.create") %}
+    <form method="post" action="/staff/enquiries/{{ enquiry.id }}/quote" style="margin-top:0.7rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn secondary" type="submit">Create draft quote from rules</button>
+    </form>
+    {% endif %}
+    {% if has_permission("enquiry.assign") %}
+    <form class="stack" method="post" action="/staff/enquiries/{{ enquiry.id }}/review" style="margin-top:0.7rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="assign">
+      <label>Assign to
+        <select name="assigned_to_id">
+          {% for person in staff_users %}
+            <option value="{{ person.id }}">{{ person.full_name }} ({{ person.role }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn ghost" type="submit">Assign</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<div class="card" style="margin-top:1rem;">
+  <h2>Assistant transcript</h2>
+  {% for message in messages %}
+    <p><strong>{{ message.sender }}:</strong> {{ message.content }}</p>
+  {% else %}
+    <p class="small">No transcript stored.</p>
+  {% endfor %}
+</div>
+<div class="card" style="margin-top:1rem;">
+  <h2>Quotes</h2>
+  {% for quote in enquiry.quotes %}
+    <p><a href="/staff/quotes/{{ quote.id }}">{{ quote.reference }}</a> · {{ quote.status }} · £{{ "%.2f"|format(quote.total) }}</p>
+  {% else %}
+    <p class="small">No quotes yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

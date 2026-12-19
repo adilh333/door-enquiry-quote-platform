@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h1>Enquiry assistant · {{ enquiry.reference }}</h1>
+  <p class="note">The assistant uses an approved question flow. It will not give a binding price or confirm compliance. Complex or high-risk cases are escalated to staff.</p>
+  <p class="small">Status: {{ enquiry.status }}{% if enquiry.escalated %} · escalated: {{ enquiry.escalation_reason }}{% endif %}</p>
+  <div class="chat">
+    {% for message in messages %}
+      <div class="bubble {{ message.sender }}">{{ message.content }}</div>
+    {% endfor %}
+  </div>
+  {% if enquiry.status == "assistant_in_progress" %}
+  <form class="stack" method="post" action="/client/assistant/{{ enquiry.id }}" style="margin-top:1rem;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Your reply <textarea name="message" rows="3" required></textarea></label>
+    <button class="btn" type="submit">Send</button>
+  </form>
+  {% else %}
+    <p><a class="btn" href="/client/enquiries/{{ enquiry.id }}">View submitted enquiry</a></p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid cols-2">
+  <div class="panel">
+    <h1>Sign in</h1>
+    {% if error %}<p class="flash">{{ error }}</p>{% endif %}
+    <form class="stack" method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Email <input type="email" name="email" required autocomplete="username"></label>
+      <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Demo accounts</h2>
+    <p class="note">Local demonstration only. Password for every account: <strong>DemoPass123!</strong></p>
+    <table>
+      <thead><tr><th>Role</th><th>Email</th></tr></thead>
+      <tbody>
+        <tr><td>Client</td><td>client@example.com</td></tr>
+        <tr><td>Sales</td><td>sales@example.com</td></tr>
+        <tr><td>Technical / design</td><td>technical@example.com</td></tr>
+        <tr><td>Manager</td><td>manager@example.com</td></tr>
+        <tr><td>Admin</td><td>admin@example.com</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

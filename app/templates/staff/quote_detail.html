@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h1>{{ quote.reference }}</h1>
+  <p>Enquiry <a href="/staff/enquiries/{{ quote.enquiry_id }}">{{ quote.enquiry.reference }}</a> · status <span class="badge">{{ quote.status }}</span></p>
+  <table>
+    <thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Line</th></tr></thead>
+    <tbody>
+    {% for line in quote.lines %}
+      <tr>
+        <td>{{ line.description }}</td>
+        <td>{{ line.quantity }}</td>
+        <td>£{{ "%.2f"|format(line.unit_price) }}</td>
+        <td>£{{ "%.2f"|format(line.line_total) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p>Subtotal £{{ "%.2f"|format(quote.subtotal) }} · discount £{{ "%.2f"|format(quote.discount) }} · VAT £{{ "%.2f"|format(quote.vat) }} · <strong>Total £{{ "%.2f"|format(quote.total) }}</strong></p>
+  <p class="note">{{ quote.notes }} These figures are not a binding offer until a manager has approved the quote and sales have sent it.</p>
+  <div class="actions">
+    {% if quote.status == "draft" and has_permission("quote.submit_approval") %}
+    <form method="post" action="/staff/quotes/{{ quote.id }}/action">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="submit">
+      <button class="btn" type="submit">Submit for approval</button>
+    </form>
+    {% endif %}
+    {% if quote.status == "pending_approval" and has_permission("quote.approve") %}
+    <form method="post" action="/staff/quotes/{{ quote.id }}/action">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="approve">
+      <button class="btn" type="submit">Approve quote</button>
+    </form>
+    {% endif %}
+    {% if quote.status == "approved" and has_permission("quote.send") %}
+    <form method="post" action="/staff/quotes/{{ quote.id }}/action">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="send">
+      <button class="btn secondary" type="submit">Mark as sent</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+<div class="card" style="margin-top:1rem;">
+  <h2>Audit trail</h2>
+  <table>
+    <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody>
+    {% for entry in audit %}
+      <tr>
+        <td>{{ entry.created_at }}</td>
+        <td>{{ entry.actor_email }}</td>
+        <td>{{ entry.action }}</td>
+        <td>{{ entry.details }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">No audit entries yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

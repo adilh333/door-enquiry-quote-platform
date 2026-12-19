@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Customers, segmentation and consent</h1>
+<p class="note">Follow-up is consent-led. A follow-up cannot be scheduled unless the customer has given follow-up consent. Records below are synthetic.</p>
+<div class="card">
+  <table>
+    <thead><tr><th>Company</th><th>Segment</th><th>Follow-up consent</th><th>Marketing consent</th><th>Consent updated</th></tr></thead>
+    <tbody>
+    {% for customer in customers %}
+      <tr>
+        <td>{{ customer.company_name }}</td>
+        <td>{{ customer.segment }}</td>
+        <td>{{ "yes" if customer.follow_up_consent else "no" }}</td>
+        <td>{{ "yes" if customer.marketing_consent else "no" }}</td>
+        <td>{{ customer.consent_updated_at or "—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if has_permission("followup.manage") %}
+<div class="panel" style="margin-top:1rem;">
+  <h2>Schedule consent-led follow-up</h2>
+  <form class="stack" method="post" action="/staff/follow-ups">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Customer
+      <select name="customer_id">
+        {% for customer in customers %}
+          <option value="{{ customer.id }}">{{ customer.company_name }} ({{ "consent" if customer.follow_up_consent else "no consent" }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Date <input type="date" name="scheduled_for" required></label>
+    <label>Notes <textarea name="notes" rows="2"></textarea></label>
+    <button class="btn" type="submit">Schedule follow-up</button>
+  </form>
+</div>
+{% endif %}
+<div class="card" style="margin-top:1rem;">
+  <h2>Follow-up register</h2>
+  <table>
+    <thead><tr><th>Customer</th><th>Basis</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for item in follow_ups %}
+      <tr>
+        <td>{{ item.customer.company_name }}</td>
+        <td>{{ item.consent_basis }}</td>
+        <td>{{ item.scheduled_for }}</td>
+        <td>{{ item.status }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

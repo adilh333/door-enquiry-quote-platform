@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Quotations</h1>
+<div class="card">
+  <table>
+    <thead><tr><th>Ref</th><th>Enquiry</th><th>Status</th><th>Total</th><th>Lead time</th></tr></thead>
+    <tbody>
+    {% for quote in quotes %}
+      <tr>
+        <td><a href="/staff/quotes/{{ quote.id }}">{{ quote.reference }}</a></td>
+        <td>{{ quote.enquiry.reference }}</td>
+        <td>{{ quote.status }}</td>
+        <td>£{{ "%.2f"|format(quote.total) }}</td>
+        <td>{{ quote.lead_time_days }} days</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Data repository</h1>
+<p class="note">Products, pricing rules and compliance rules form the maintainable catalogue. Demonstration rows are synthetic.</p>
+{% if has_permission("data_quality.run") %}
+<form method="post" action="/staff/data/quality">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn" type="submit">Run data-quality checks</button>
+</form>
+{% endif %}
+<div class="card" style="margin-top:1rem;">
+  <h2>Products</h2>
+  <table>
+    <thead><tr><th>SKU</th><th>Name</th><th>Type</th><th>Fire</th><th>Size range</th><th>Base price</th><th>Lead time</th></tr></thead>
+    <tbody>
+    {% for product in products %}
+      <tr>
+        <td>{{ product.sku }}</td>
+        <td>{{ product.name }}</td>
+        <td>{{ product.door_type }}</td>
+        <td>{{ product.fire_rating }}</td>
+        <td>{{ product.min_width_mm }}-{{ product.max_width_mm }} x {{ product.min_height_mm }}-{{ product.max_height_mm }}</td>
+        <td>£{{ "%.2f"|format(product.base_price) }}</td>
+        <td>{{ product.lead_time_days }} days</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="grid cols-2" style="margin-top:1rem;">
+  <div class="card">
+    <h2>Pricing rules</h2>
+    {% for rule in rules %}
+      <p><strong>{{ rule.name }}</strong> · {{ rule.rule_type }} · {{ rule.adjustment_value }} {{ rule.adjustment_type }}</p>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h2>Compliance rules</h2>
+    {% for rule in compliance %}
+      <p><strong>{{ rule.name }}</strong> · {{ rule.severity }}<br><span class="small">{{ rule.description }}</span></p>
+    {% endfor %}
+  </div>
+</div>
+<div class="card" style="margin-top:1rem;">
+  <h2>Data-quality issues</h2>
+  <table>
+    <thead><tr><th>Check</th><th>Severity</th><th>Entity</th><th>Message</th></tr></thead>
+    <tbody>
+    {% for issue in issues %}
+      <tr>
+        <td>{{ issue.check_name }}</td>
+        <td class="sev-{{ issue.severity }}">{{ issue.severity }}</td>
+        <td>{{ issue.entity_type }} {{ issue.entity_id or "" }}</td>
+        <td>{{ issue.message }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">No open issues. Run the checks after changing catalogue data.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

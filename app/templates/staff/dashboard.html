@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Management dashboard</h1>
+<p class="small">As of {{ metrics.as_of }}. Indicators use synthetic demonstration data.</p>
+<div class="grid cols-4">
+  <div class="card"><div class="metric">{{ metrics.enquiry_count }}</div><div class="metric-label">Enquiries</div></div>
+  <div class="card"><div class="metric">{{ metrics.conversion_pct }}%</div><div class="metric-label">Conversion of decided enquiries</div></div>
+  <div class="card"><div class="metric">{{ metrics.open_workload_doors }}</div><div class="metric-label">Open workload (doors)</div></div>
+  <div class="card"><div class="metric">{{ metrics.avg_lead_time_days }}</div><div class="metric-label">Average lead time (days)</div></div>
+  <div class="card"><div class="metric">{{ metrics.avg_waste_pct }}%</div><div class="metric-label">Average waste</div></div>
+  <div class="card"><div class="metric">{{ metrics.ncr_total }}</div><div class="metric-label">Non-conformances</div></div>
+  <div class="card"><div class="metric">{{ metrics.follow_up_consent_rate }}%</div><div class="metric-label">Follow-up consent rate</div></div>
+  <div class="card"><div class="metric">£{{ metrics.quote_value_gbp }}</div><div class="metric-label">Sent / accepted quote value</div></div>
+</div>
+<div class="grid cols-2" style="margin-top:1rem;">
+  <div class="card">
+    <h2>Enquiry pipeline</h2>
+    {% for status, count in metrics.pipeline.items() %}
+      <p>{{ status }} · {{ count }}</p>
+      <div class="bar"><span style="width: {{ [100, (count / metrics.enquiry_count * 100) if metrics.enquiry_count else 0]|min }}%"></span></div>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h2>Customer segments</h2>
+    {% for segment, count in metrics.segments.items() %}
+      <p>{{ segment }} · {{ count }}</p>
+    {% endfor %}
+    <h2>Weekly enquiry volume</h2>
+    <table>
+      <thead><tr><th>Week</th><th>Enquiries</th></tr></thead>
+      <tbody>
+      {% for point in metrics.weekly_enquiries %}
+        <tr><td>{{ point.week }}</td><td>{{ point.count }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="card" style="margin-top:1rem;">
+  <h2>Pressure-point alerts</h2>
+  {% for alert in alerts %}
+    <div class="alert {{ alert.severity }}">
+      <strong>{{ alert.title }}</strong>
+      <p>{{ alert.detail }}</p>
+      <p class="small">Suggested action: {{ alert.action }}</p>
+    </div>
+  {% endfor %}
+</div>
+<div class="card" style="margin-top:1rem;">
+  <h2>Recent jobs</h2>
+  <table>
+    <thead><tr><th>Job</th><th>Status</th><th>Lead time</th><th>Waste</th><th>NCR</th></tr></thead>
+    <tbody>
+    {% for job in jobs %}
+      <tr>
+        <td>{{ job.reference }}</td>
+        <td>{{ job.status }}</td>
+        <td>{{ job.lead_time_days }}</td>
+        <td>{{ job.waste_pct }}%</td>
+        <td>{{ job.ncr_count }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

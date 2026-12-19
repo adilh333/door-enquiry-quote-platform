@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h1>{{ enquiry.reference }}</h1>
+  <p>Status: <span class="badge">{{ enquiry.status }}</span></p>
+  <pre>{{ enquiry.summary or "Summary will appear once the assistant flow is complete." }}</pre>
+  <p class="small">Site: {{ enquiry.site_address or "—" }} · Deadline: {{ enquiry.deadline or "—" }}</p>
+</div>
+{% for quote in quotes %}
+<div class="card" style="margin-top:1rem;">
+  <h2>{{ quote.reference }} · {{ quote.status }}</h2>
+  <p>Total £{{ "%.2f"|format(quote.total) }} including VAT · indicative lead time {{ quote.lead_time_days }} days</p>
+  <p class="small">{{ quote.notes }}</p>
+  {% if quote.status == "sent" %}
+  <form class="actions" method="post" action="/client/quotes/{{ quote.id }}/respond">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn" name="decision" value="accept" type="submit">Accept quotation</button>
+    <button class="btn danger" name="decision" value="reject" type="submit">Decline</button>
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}
