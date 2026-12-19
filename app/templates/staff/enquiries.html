@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Enquiry queue</h1>
+<p class="actions">
+  <a class="btn ghost" href="/staff/enquiries">All</a>
+  <a class="btn ghost" href="/staff/enquiries?status=submitted">Submitted</a>
+  <a class="btn ghost" href="/staff/enquiries?status=escalated">Escalated</a>
+  <a class="btn ghost" href="/staff/enquiries?status=technical_review">Technical review</a>
+  <a class="btn ghost" href="/staff/enquiries?status=ready_to_quote">Ready to quote</a>
+</p>
+<div class="card">
+  <table>
+    <thead><tr><th>Ref</th><th>Customer</th><th>Status</th><th>Type</th><th>Qty</th><th>Risk</th></tr></thead>
+    <tbody>
+    {% for enquiry in enquiries %}
+      <tr>
+        <td><a href="/staff/enquiries/{{ enquiry.id }}">{{ enquiry.reference }}</a></td>
+        <td>{{ enquiry.customer.company_name }}</td>
+        <td>{{ enquiry.status }}</td>
+        <td>{{ enquiry.door_type or "—" }} {{ enquiry.fire_rating or "" }}</td>
+        <td>{{ enquiry.quantity or "—" }}</td>
+        <td><span class="badge {{ enquiry.risk_level }}">{{ enquiry.risk_level }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Staff portal</h1>
+<p class="lede">Review enquiries, prepare quotations from product rules, and monitor operational pressure points.</p>
+{% if metrics %}
+<div class="grid cols-4" style="margin:1rem 0;">
+  <div class="card"><div class="metric">{{ metrics.open_enquiries }}</div><div class="metric-label">Open enquiries</div></div>
+  <div class="card"><div class="metric">{{ metrics.conversion_pct }}%</div><div class="metric-label">Conversion</div></div>
+  <div class="card"><div class="metric">{{ metrics.avg_lead_time_days }}</div><div class="metric-label">Average lead time (days)</div></div>
+  <div class="card"><div class="metric">{{ metrics.ncr_total }}</div><div class="metric-label">Non-conformances</div></div>
+</div>
+{% endif %}
+<div class="grid cols-2">
+  <div class="card">
+    <h2>Latest enquiries</h2>
+    <table>
+      <thead><tr><th>Ref</th><th>Status</th><th>Risk</th></tr></thead>
+      <tbody>
+      {% for enquiry in enquiries %}
+        <tr>
+          <td><a href="/staff/enquiries/{{ enquiry.id }}">{{ enquiry.reference }}</a></td>
+          <td>{{ enquiry.status }}</td>
+          <td><span class="badge {{ enquiry.risk_level }}">{{ enquiry.risk_level }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Alerts</h2>
+    {% for alert in alerts %}
+      <div class="alert {{ alert.severity }}">
+        <strong>{{ alert.title }}</strong>
+        <div class="small">{{ alert.action }}</div>
+      </div>
+    {% else %}
+      <p class="small">No dashboard alerts for this role.</p>
+    {% endfor %}
+    <h2>Recent quotes</h2>
+    <table>
+      <thead><tr><th>Ref</th><th>Status</th><th>Total</th></tr></thead>
+      <tbody>
+      {% for quote in quotes %}
+        <tr>
+          <td><a href="/staff/quotes/{{ quote.id }}">{{ quote.reference }}</a></td>
+          <td>{{ quote.status }}</td>
+          <td>£{{ "%.2f"|format(quote.total) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

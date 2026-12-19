@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="panel">
+    <h1>Client portal</h1>
+    <p class="lede">Start a guided enquiry, track progress, and respond to quotations that staff have approved and sent.</p>
+    <form method="post" action="/client/assistant/start">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn" type="submit">Start 24/7 enquiry assistant</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Follow-up consent</h2>
+    <p class="small">{{ customer.company_name if customer else "" }} · segment {{ customer.segment if customer else "" }}</p>
+    <form class="stack" method="post" action="/client/consent">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Follow-up on this enquiry
+        <select name="follow_up_consent">
+          <option value="yes" {% if customer and customer.follow_up_consent %}selected{% endif %}>Yes</option>
+          <option value="no" {% if customer and not customer.follow_up_consent %}selected{% endif %}>No</option>
+        </select>
+      </label>
+      <label>Marketing updates
+        <select name="marketing_consent">
+          <option value="yes" {% if customer and customer.marketing_consent %}selected{% endif %}>Yes</option>
+          <option value="no" {% if customer and not customer.marketing_consent %}selected{% endif %}>No</option>
+        </select>
+      </label>
+      <button class="btn secondary" type="submit">Save consent</button>
+    </form>
+  </div>
+</section>
+
+<div class="grid cols-2">
+  <div class="card">
+    <h2>Your enquiries</h2>
+    <table>
+      <thead><tr><th>Reference</th><th>Status</th><th>Type</th><th></th></tr></thead>
+      <tbody>
+      {% for enquiry in enquiries %}
+        <tr>
+          <td>{{ enquiry.reference }}</td>
+          <td>{{ enquiry.status }}</td>
+          <td>{{ enquiry.door_type or "—" }}</td>
+          <td><a href="/client/enquiries/{{ enquiry.id }}">Open</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">No enquiries yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Quotations sent to you</h2>
+    <table>
+      <thead><tr><th>Reference</th><th>Status</th><th>Total</th></tr></thead>
+      <tbody>
+      {% for quote in quotes %}
+        <tr>
+          <td>{{ quote.reference }}</td>
+          <td>{{ quote.status }}</td>
+          <td>£{{ "%.2f"|format(quote.total) }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3">No quotations have been sent yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

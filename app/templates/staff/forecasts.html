@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Forecasting and decision support</h1>
+<p class="lede">Each series is backtested with a walk-forward procedure against naive last-value, seasonal naive and moving-average baselines. The selected model is the one with the lowest mean absolute error on the synthetic history.</p>
+{% for name, payload in forecasts.items() %}
+<div class="card" style="margin-top:1rem;">
+  <h2>{{ name.replace("_", " ") }}</h2>
+  <p>Best model: <strong>{{ payload.backtest.best_model }}</strong>
+    · beats naive baseline: {{ "yes" if payload.backtest.beats_naive_baseline else "no" }}
+    · naive MAE: {{ payload.backtest.naive_mae }}
+    · best MAE: {{ payload.backtest.best_mae }}</p>
+  <table>
+    <thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>MAPE %</th><th>4-week forecast</th></tr></thead>
+    <tbody>
+    {% for model, result in payload.backtest.models.items() %}
+      <tr>
+        <td>{{ model }}</td>
+        <td>{{ result.metrics.mae }}</td>
+        <td>{{ result.metrics.rmse }}</td>
+        <td>{{ result.metrics.mape }}</td>
+        <td>{{ result.forecast }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small">Selected forecast: {{ payload.selected_forecast }} for weeks {{ payload.future_weeks }}</p>
+</div>
+{% endfor %}
+<div class="card" style="margin-top:1rem;">
+  <h2>Suggested actions</h2>
+  {% for alert in alerts %}
+    <div class="alert {{ alert.severity }}">
+      <strong>{{ alert.title }}</strong>
+      <p>{{ alert.detail }}</p>
+      <p class="small">{{ alert.action }}</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

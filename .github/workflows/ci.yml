@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        env:
+          SECRET_KEY: ci-test-secret-key-not-for-production
+          DATABASE_URL: sqlite:///./data/test_ci.db
+          SEED_ON_STARTUP: "false"
+          LLM_API_KEY: ""
+        run: pytest -q
+      - name: Generate synthetic seed (smoke)
+        env:
+          SECRET_KEY: ci-test-secret-key-not-for-production
+          DATABASE_URL: sqlite:///./data/seed_ci.db
+          SEED_ON_STARTUP: "false"
+        run: python scripts/generate_seed.py --reset

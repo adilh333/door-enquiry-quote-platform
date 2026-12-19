@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Users and roles</h1>
+<div class="card">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th></tr></thead>
+    <tbody>
+    {% for person in users %}
+      <tr>
+        <td>{{ person.full_name }}</td>
+        <td>{{ person.email }}</td>
+        <td>{{ person.role }}</td>
+        <td>{{ "yes" if person.is_active else "no" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
